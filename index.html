@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ইসলামিক গরু খামার - একসাথে খাই ও শিখি</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, #dcfce7 50%, #fef9c3 100%);
+      min-height: 100vh;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes bounceSlow {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.03); }
+    }
+    @keyframes chew {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.08, 0.94) rotate(-2deg); }
+      50% { transform: scale(0.96, 1.06) rotate(2deg); }
+      75% { transform: scale(1.06, 0.96) rotate(-1deg); }
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-60px) scale(1.4); }
+    }
+    .cow-idle { animation: bounceSlow 2.6s ease-in-out infinite; }
+    .cow-chew { animation: chew 0.45s ease-in-out 3; }
+    .float-emoji {
+      position: absolute;
+      pointer-events: none;
+      animation: floatUp 1.1s ease-out forwards;
+      font-size: 2rem;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-800 pb-24">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-emerald-600 text-white shadow-md px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <span class="text-2xl">🐄</span>
+      <div>
+        <h1 class="text-lg font-bold leading-tight">ইসলামিক গরু খামার</h1>
+        <p class="text-[11px] text-emerald-100" id="headerSubtitle">একসাথে খাই, কথা বলি ও শিখি</p>
+      </div>
+    </div>
+    <button onclick="openNameModal()" class="bg-white/20 hover:bg-white/30 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1 transition">
+      <span>👶</span> <span id="childNameBadge">নাম সেট করো</span>
+    </button>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-md mx-auto px-3 pt-3 space-y-3">
+
+    <!-- Reward / Calf Growth Bar -->
+    <div class="bg-white/90 rounded-2xl p-3 shadow-sm border border-emerald-100 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">⭐</span>
+        <div>
+          <p class="text-xs text-slate-500 font-medium">মোট তারা (পুরস্কার)</p>
+          <p class="text-base font-bold text-amber-600" id="starCount">০ টি</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <p class="text-xs text-slate-500 font-medium">ছুটকু বাছুরের বয়স</p>
+        <p class="text-sm font-bold text-emerald-700" id="calfStage">ছোট্ট বাছুর (লেভেল ১)</p>
+      </div>
+    </div>
+
+    <!-- Active Cow Stage -->
+    <section class="relative bg-gradient-to-b from-sky-200 via-green-100 to-lime-200 rounded-3xl p-4 shadow-md border-2 border-emerald-200 overflow-hidden text-center" id="stageContainer">
+      <!-- Speech Bubble -->
+      <div class="bg-white rounded-2xl px-4 py-2.5 shadow-sm border border-emerald-100 mb-3 relative inline-block max-w-full">
+        <p id="cowSpeech" class="text-sm font-semibold text-emerald-900">
+          আসসালামু আলাইকুম! আমি লালি। চলো একসাথে খাবার খাই ও শিখি!
+        </p>
+      </div>
+
+      <!-- Cow Visual -->
+      <div class="relative flex justify-center items-center py-2">
+        <div id="cowAvatar" onclick="petCow()" class="cursor-pointer cow-idle transition-transform select-none flex flex-col items-center">
+          <div id="cowBadgeColor" class="w-28 h-28 rounded-full flex items-center justify-center shadow-inner border-4 border-white text-7xl bg-amber-100">
+            🐄
+          </div>
+          <span id="cowNameLabel" class="mt-1.5 bg-emerald-700 text-white text-xs font-bold px-3 py-0.5 rounded-full shadow">
+            লালি (দেশী লাল গরু)
+          </span>
+        </div>
+      </div>
+
+      <!-- Voice Interaction Buttons -->
+      <div class="flex items-center justify-center gap-2 mt-3">
+        <button id="micBtn" onclick="startListening()" class="bg-rose-500 hover:bg-rose-600 active:scale-95 text-white text-sm font-bold px-4 py-2 rounded-full shadow flex items-center gap-1.5 transition">
+          <span>🎤</span> <span id="micBtnText">কথা বলো</span>
+        </button>
+        <button onclick="repeatGreeting()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold px-4 py-2 rounded-full shadow flex items-center gap-1.5 transition">
+          <span>🔊</span> সালাম দাও
+        </button>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="grid grid-cols-4 gap-1.5 bg-white/80 p-1.5 rounded-2xl shadow-sm border border-emerald-100">
+      <button onclick="switchTab('eat')" id="tab-eat" class="tab-btn bg-emerald-600 text-white text-xs font-bold py-2 rounded-xl transition">🍲 একসাথে খাই</button>
+      <button onclick="switchTab('farm')" id="tab-farm" class="tab-btn text-slate-600 hover:bg-emerald-50 text-xs font-bold py-2 rounded-xl transition">🐄 খামার (১৮)</button>
+      <button onclick="switchTab('islam')" id="tab-islam" class="tab-btn text-slate-600 hover:bg-emerald-50 text-xs font-bold py-2 rounded-xl transition">📖 সূরা ও ছড়া</button>
+      <button onclick="switchTab('routine')" id="tab-routine" class="tab-btn text-slate-600 hover:bg-emerald-50 text-xs font-bold py-2 rounded-xl transition">⏰ সময়সূচি</button>
+    </nav>
+
+    <!-- TAB 1: Eating Mode (একসাথে খাই) -->
+    <section id="panel-eat" class="bg-white rounded-3xl p-4 shadow-md border border-emerald-100 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-emerald-800">🍲 চলো একসাথে খাবার খাই</h2>
+        <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full" id="biteCountLabel">০ / ১০ লোকমা</span>
+      </div>
+
+      <!-- Stomach Meter -->
+      <div class="w-full bg-slate-100 rounded-full h-5 overflow-hidden border border-slate-200 p-0.5">
+        <div id="stomachBar" class="bg-gradient-to-r from-amber-400 to-emerald-500 h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+      </div>
+
+      <!-- Start with Bismillah -->
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="sayBismillah()" class="bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1 transition">
+          <span>🤲</span> বিসমিল্লাহ বলো
+        </button>
+        <button onclick="resetMeal()" class="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1 transition">
+          <span>🔄</span> নতুন বাটি নাও
+        </button>
+      </div>
+
+      <!-- Big Bite Button -->
+      <button onclick="takeBite()" class="w-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 active:scale-95 text-white text-xl font-bold py-5 rounded-2xl shadow-lg flex items-center justify-center gap-2 transition">
+        <span class="text-2xl">🥄</span> হাম! ১ লোকমা খাওয়াও
+      </button>
+
+      <p class="text-[11px] text-center text-slate-500">
+        প্রতিবার বাচ্চা ১ লোকমা খেলে এই বাটনে চাপ দিন—গরুটিও সাথে খাবে ও বাহবা দেবে!
+      </p>
+    </section>
+
+    <!-- TAB 2: Farm of 18 Cows -->
+    <section id="panel-farm" class="hidden bg-white rounded-3xl p-4 shadow-md border border-emerald-100">
+      <h2 class="text-base font-bold text-emerald-800 mb-3">🐄 আমাদের খামারের ১৮টি গরু</h2>
+      <div id="cowGrid" class="grid grid-cols-3 gap-2.5 max-h-80 overflow-y-auto no-scrollbar pr-0.5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 3: Islamic Surahs, Rhymes & Stories -->
+    <section id="panel-islam" class="hidden bg-white rounded-3xl p-4 shadow-md border border-emerald-100 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-emerald-800">📖 ইসলামিক শিক্ষা</h2>
+        <button onclick="stopSpeaking()" class="text-xs bg-rose-100 text-rose-700 font-bold px-3 py-1 rounded-full">⏹ থামাও</button>
+      </div>
+      <div id="islamList" class="space-y-2.5 max-h-80 overflow-y-auto no-scrollbar">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 4: Mealtime Routine -->
+    <section id="panel-routine" class="hidden bg-white rounded-3xl p-4 shadow-md border border-emerald-100 space-y-3">
+      <h2 class="text-base font-bold text-emerald-800">⏰ খাবারের সময়সূচি</h2>
+      <div class="space-y-2.5 text-sm">
+        <div class="flex items-center justify-between bg-amber-50 p-3 rounded-xl border border-amber-100">
+          <span class="font-semibold text-amber-900">🍳 সকালের নাশতা</span>
+          <input type="time" id="timeBreakfast" value="08:30" class="bg-white border border-amber-200 rounded-lg px-2 py-1 text-xs font-bold" />
+        </div>
+        <div class="flex items-center justify-between bg-emerald-50 p-3 rounded-xl border border-emerald-100">
+          <span class="font-semibold text-emerald-900">🍛 দুপুরের খাবার</span>
+          <input type="time" id="timeLunch" value="13:30" class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-xs font-bold" />
+        </div>
+        <div class="flex items-center justify-between bg-sky-50 p-3 rounded-xl border border-sky-100">
+          <span class="font-semibold text-sky-900">🥛 বিকেলের নাশতা</span>
+          <input type="time" id="timeSnack" value="17:00" class="bg-white border border-sky-200 rounded-lg px-2 py-1 text-xs font-bold" />
+        </div>
+        <div class="flex items-center justify-between bg-indigo-50 p-3 rounded-xl border border-indigo-100">
+          <span class="font-semibold text-indigo-900">🍽 রাতের খাবার</span>
+          <input type="time" id="timeDinner" value="20:30" class="bg-white border border-indigo-200 rounded-lg px-2 py-1 text-xs font-bold" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="saveRoutine()" class="bg-emerald-600 text-white text-xs font-bold py-2.5 rounded-xl">সেভ করো</button>
+        <button onclick="testMealAlarm()" class="bg-amber-500 text-white text-xs font-bold py-2.5 rounded-xl">🔔 অ্যালার্ম টেস্ট</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Child Name Modal -->
+  <div id="nameModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 w-full max-w-xs shadow-xl text-center space-y-3">
+      <div class="text-4xl">👶</div>
+      <h3 class="text-lg font-bold text-emerald-800">বাচ্চার নাম লিখুন</h3>
+      <p class="text-xs text-slate-500">খামারের সব গরু এই নাম ধরে বাচ্চাকে ডাকবে।</p>
+      <input type="text" id="childNameInput" placeholder="যেমন: আব্দুল্লাহ বা ফাতিমা" class="w-full border-2 border-emerald-200 rounded-xl px-3 py-2 text-center font-semibold focus:outline-none focus:border-emerald-500" />
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeNameModal()" class="bg-slate-100 text-slate-700 text-sm font-bold py-2 rounded-xl">বাতিল</button>
+        <button onclick="saveChildName()" class="bg-emerald-600 text-white text-sm font-bold py-2 rounded-xl">সেভ করো</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const cows = [
+      { id: 1, name: "লালি", type: "দেশী লাল গরু", emoji: "🐄", bg: "bg-amber-100" },
+      { id: 2, name: "ধলি", type: "সাদা ফ্রিজিয়ান", emoji: "🐄", bg: "bg-slate-100" },
+      { id: 3, name: "কালু", type: "বড় কালো গরু", emoji: "🐂", bg: "bg-zinc-200" },
+      { id: 4, name: "ছুটকু", type: "ছোট্ট বাছুর", emoji: "🐮", bg: "bg-pink-100" },
+      { id: 5, name: "ময়না", type: "দুধেল গরু", emoji: "🐄", bg: "bg-emerald-100" },
+      { id: 6, name: "রানী", type: "শাহিওয়াল গরু", emoji: "🐄", bg: "bg-orange-100" },
+      { id: 7, name: "রাজু", type: "ব্রাহ্মণ ষাঁড়", emoji: "🐂", bg: "bg-stone-200" },
+      { id: 8, name: "চাঁদনী", type: "সাদা বাছুর", emoji: "🐮", bg: "bg-sky-100" },
+      { id: 9, name: "মন্টু", type: "নাদুসনুদুস বাছুর", emoji: "🐮", bg: "bg-yellow-100" },
+      { id: 10, name: "পঙ্খী", type: "শান্ত গরু", emoji: "🐄", bg: "bg-lime-100" },
+      { id: 11, name: "বাদশা", type: "খামারের বড় গরু", emoji: "🐂", bg: "bg-amber-200" },
+      { id: 12, name: "টুনি", type: "মিষ্টি বাছুর", emoji: "🐮", bg: "bg-rose-100" },
+      { id: 13, name: "সোনালী", type: "সোনালী গরু", emoji: "🐄", bg: "bg-yellow-200" },
+      { id: 14, name: "খয়রা", type: "খয়েরি গরু", emoji: "🐄", bg: "bg-orange-200" },
+      { id: 15, name: "ভোলু", type: "ভালোমানুষ গরু", emoji: "🐂", bg: "bg-teal-100" },
+      { id: 16, name: "মিষ্টি", type: "ছোট্ট বাছুর", emoji: "🐮", bg: "bg-fuchsia-100" },
+      { id: 17, name: "তারা", type: "চঞ্চল বাছুর", emoji: "🐮", bg: "bg-indigo-100" },
+      { id: 18, name: "শান্তা", type: "লক্ষ্মী গরু", emoji: "🐄", bg: "bg-green-100" }
+    ];
+
+    const islamItems = [
+      {
+        title: "সূরা ইখলাস (বাংলা অর্থসহ)",
+        tag: "ছোট সূরা",
+        text: "কুল হুওয়াল্লাহু আহাদ। আল্লাহুস সামাদ। লাম ইয়ালিদ ওয়া লাম ইউলাদ। ওয়া লাম ইয়াকুল্লাহু কুফুওয়ান আহাদ। অর্থ: বলো, আল্লাহ এক ও অদ্বিতীয়।"
+      },
+      {
+        title: "সূরা কাওসার",
+        tag: "ছোট সূরা",
+        text: "ইন্না আ'তাইনাকাল কাওসার। ফাসাল্লি লিরাব্বিকা ওয়ানহার। ইন্না শানিয়াকা হুওয়াল আবতার।"
+      },
+      {
+        title: "খাওয়ার শুরু ও শেষের দোয়া",
+        tag: "দোয়া ও আদব",
+        text: "খাওয়ার শুরুতে বলব বিসমিল্লাহির রাহমানির রাহিম। খাওয়া শেষে বলব আলহামদুলিল্লাহ।"
+      },
+      {
+        title: "ইসলামিক ছড়া: আল্লাহ মহান",
+        tag: "ছড়া",
+        text: "আল্লাহ আমাদের রব, তিনি দিয়েছেন সব। ফুল ফল পাখি আর এই সবুজ বন, তাই তো তাঁরই নামে ভরে ওঠে মন।"
+      },
+      {
+        title: "ছোট্ট গল্প: পশুদের প্রতি দয়া",
+        tag: "গল্প",
+        text: "আমাদের প্রিয় নবী (সা.) বলেছেন, পশুপাখিকে ভালোবাসলে ও তাদের খাবার দিলে আল্লাহ খুব খুশি হন। তাই আমরা খামারের সব গরুকে ভালোবাসব ও আদর করব।"
+      }
+    ];
+
+    let state = {
+      childName: localStorage.getItem("cowfarm_childName") || "সোনামণি",
+      stars: parseInt(localStorage.getItem("cowfarm_stars") || "0", 10),
+      bites: 0,
+      maxBites: 10,
+      currentCow: cows[0]
+    };
+
+    function toBanglaNumber(num) {
+      const bn = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+      return num.toString().replace(/\d/g, d => bn[d]);
+    }
+
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'bn-BD';
+      utter.rate = 0.92;
+      utter.pitch = 1.15;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopSpeaking() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function updateUI() {
+      document.getElementById("childNameBadge").innerText = state.childName;
+      document.getElementById("starCount").innerText = `${toBanglaNumber(state.stars)} টি`;
+      const level = Math.floor(state.stars / 5) + 1;
+      document.getElementById("calfStage").innerText = `ছুটকু (লেভেল ${toBanglaNumber(level)})`;
+      document.getElementById("biteCountLabel").innerText = `${toBanglaNumber(state.bites)} / ${toBanglaNumber(state.maxBites)} লোকমা`;
+      document.getElementById("stomachBar").style.width = `${(state.bites / state.maxBites) * 100}%`;
+    }
+
+    function setSpeech(msg, shouldSpeak = true) {
+      document.getElementById("cowSpeech").innerText = msg;
+      if (shouldSpeak) speak(msg);
+    }
+
+    function spawnEmoji(emoji) {
+      const stage = document.getElementById("stageContainer");
+      const el = document.createElement("div");
+      el.className = "float-emoji";
+      el.innerText = emoji;
+      el.style.left = `${30 + Math.random() * 40}%`;
+      el.style.top = "45%";
+      stage.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+
+    function triggerChew() {
+      const av = document.getElementById("cowAvatar");
+      av.classList.remove("cow-idle", "cow-chew");
+      void av.offsetWidth;
+      av.classList.add("cow-chew");
+      setTimeout(() => {
+        av.classList.remove("cow-chew");
+        av.classList.add("cow-idle");
+      }, 1300);
+    }
+
+    function selectCow(id) {
+      const cow = cows.find(c => c.id === id);
+      if (!cow) return;
+      state.currentCow = cow;
+      document.getElementById("cowNameLabel").innerText = `${cow.name} (${cow.type})`;
+      const badge = document.getElementById("cowBadgeColor");
+      badge.className = `w-28 h-28 rounded-full flex items-center justify-center shadow-inner border-4 border-white text-7xl ${cow.bg}`;
+      badge.innerText = cow.emoji;
+      setSpeech(`হাম্বা! আসসালামু আলাইকুম ${state.childName}! আমি ${cow.name}। চলো একসাথে খাবার খাই!`);
+      switchTab('eat');
+    }
+
+    function petCow() {
+      triggerChew();
+      spawnEmoji("💖");
+      setSpeech(`হাম্বা! ধন্যবাদ ${state.childName}, তুমি খুব লক্ষ্মী বাচ্চা!`);
+    }
+
+    function repeatGreeting() {
+      setSpeech(`আসসালামু আলাইকুম ${state.childName}! আমি ${state.currentCow.name}। কেমন আছো?`);
+    }
+
+    function sayBismillah() {
+      spawnEmoji("🤲");
+      setSpeech(`বিসমিল্লাহির রাহমানির রাহিম! চলো ${state.childName}, ডান হাতে খাবার শুরু করি।`);
+    }
+
+    function takeBite() {
+      if (state.bites >= state.maxBites) {
+        setSpeech(`আলহামদুলিল্লাহ ${state.childName}! আমাদের পেট ভরে গেছে। নতুন বাটি নাও!`);
+        return;
+      }
+      state.bites += 1;
+      triggerChew();
+      spawnEmoji(state.bites % 2 === 0 ? "⭐" : "😋");
+      if (state.bites === state.maxBites) {
+        state.stars += 3;
+        localStorage.setItem("cowfarm_stars", state.stars);
+        spawnEmoji("🎉");
+        setSpeech(`আলহামদুলিল্লাহ ${state.childName}! তুমি পুরো বাটি শেষ করেছো! ৩টি তারা উপহার পেলে!`);
+      } else {
+        const praises = [
+          `হাম! বাহ ${state.childName}, খুব সুন্দর চিবিয়ে খাও!`,
+          `মজাদার! দেখো আমিও খাচ্ছি, আরেক লোকমা নাও ${state.childName}!`,
+          `মাশাআল্লাহ ${state.childName}! তুমি খুব ভালো বাচ্চা!`
+        ];
+        setSpeech(praises[state.bites % praises.length]);
+      }
+      updateUI();
+    }
+
+    function resetMeal() {
+      state.bites = 0;
+      updateUI();
+      setSpeech(`নতুন বাটি প্রস্তুত ${state.childName}! বিসমিল্লাহ বলে শুরু করি।`);
+    }
+
+    function startListening() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        setSpeech(`তোমার কথা শুনতে পারছি না, তবে আমি ${state.currentCow.name} সবসময় তোমার বন্ধু ${state.childName}!`);
+        return;
+      }
+      const recognition = new SR();
+      recognition.lang = 'bn-BD';
+      document.getElementById("micBtnText").innerText = "শুনছি...";
+      recognition.onresult = (e) => {
+        const said = e.results[0][0].transcript;
+        setSpeech(`তুমি বলেছো: "${said}"। মাশাআল্লাহ ${state.childName}, খুব সুন্দর বলেছো!`);
+      };
+      recognition.onend = () => {
+        document.getElementById("micBtnText").innerText = "কথা বলো";
+      };
+      recognition.start();
+    }
+
+    function switchTab(tab) {
+      ['eat', 'farm', 'islam', 'routine'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.className = "tab-btn bg-emerald-600 text-white text-xs font-bold py-2 rounded-xl transition";
+        } else {
+          btn.className = "tab-btn text-slate-600 hover:bg-emerald-50 text-xs font-bold py-2 rounded-xl transition";
+        }
+      });
+    }
+
+    function renderFarm() {
+      const grid = document.getElementById("cowGrid");
+      grid.innerHTML = cows.map(c => `
+        <button onclick="selectCow(${c.id})" class="${c.bg} hover:scale-105 active:scale-95 transition rounded-2xl p-2.5 flex flex-col items-center border border-white shadow-sm">
+          <span class="text-3xl">${c.emoji}</span>
+          <span class="text-xs font-bold text-slate-800 mt-1">${c.name}</span>
+          <span class="text-[10px] text-slate-500 leading-tight">${c.type}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderIslam() {
+      const list = document.getElementById("islamList");
+      list.innerHTML = islamItems.map(item => `
+        <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-emerald-900">${item.title}</span>
+            <span class="text-[10px] font-bold bg-white text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">${item.tag}</span>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed">${item.text}</p>
+          <button onclick="setSpeech('${item.text.replace(/'/g, "")}')" class="mt-1 bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-full">
+            🔊 ${state.currentCow.name}-র মুখে শোনো
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function saveRoutine() {
+      const routine = {
+        breakfast: document.getElementById("timeBreakfast").value,
+        lunch: document.getElementById("timeLunch").value,
+        snack: document.getElementById("timeSnack").value,
+        dinner: document.getElementById("timeDinner").value
+      };
+      localStorage.setItem("cowfarm_routine", JSON.stringify(routine));
+      setSpeech(`খাবারের সময়সূচি সেভ হয়েছে ${state.childName}! সময় হলেই আমি ডাকব।`);
+    }
+
+    function testMealAlarm() {
+      spawnEmoji("🔔");
+      setSpeech(`হাম্বা! আসসালামু আলাইকুম ${state.childName}! আমার পেটে খুব খিদে লেগেছে। চলো আমরা দুজন মিলে খাবার খাই!`);
+      switchTab('eat');
+    }
+
+    function openNameModal() {
+      document.getElementById("childNameInput").value = state.childName;
+      document.getElementById("nameModal").classList.remove("hidden");
+    }
+
+    function closeNameModal() {
+      document.getElementById("nameModal").classList.add("hidden");
+    }
+
+    function saveChildName() {
+      const val = document.getElementById("childNameInput").value.trim();
+      if (val) {
+        state.childName = val;
+        localStorage.setItem("cowfarm_childName", val);
+        updateUI();
+        setSpeech(`মাশাআল্লাহ! খুব সুন্দর নাম ${val}! আসসালামু আলাইকুম ${val}!`);
+      }
+      closeNameModal();
+    }
+
+    renderFarm();
+    renderIslam();
+    updateUI();
+  </script>
+</body>
+</html>
