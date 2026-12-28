@@ -69,7 +69,7 @@
         </div>
       </div>
       <div class="text-right">
-        <p class="text-xs text-slate-500 font-medium">ছুটকু বাছুরের বয়স</p>
+        <p class="text-xs text-slate-500 font-medium">ছুটকু বাছুরের বয়স</p>
         <p class="text-sm font-bold text-emerald-700" id="calfStage">ছোট্ট বাছুর (লেভেল ১)</p>
       </div>
     </div>
@@ -89,9 +89,14 @@
           <div id="cowBadgeColor" class="w-28 h-28 rounded-full flex items-center justify-center shadow-inner border-4 border-white text-7xl bg-amber-100">
             🐄
           </div>
-          <span id="cowNameLabel" class="mt-1.5 bg-emerald-700 text-white text-xs font-bold px-3 py-0.5 rounded-full shadow">
-            লালি (দেশী লাল গরু)
-          </span>
+          <div class="mt-2 flex items-center gap-1.5">
+            <span id="cowNameLabel" class="bg-emerald-700 text-white text-xs font-bold px-3 py-0.5 rounded-full shadow">
+              লালি (দেশী লাল গরু)
+            </span>
+            <button onclick="event.stopPropagation(); openCowNameModal();" title="গরুর নাম বদলাও" class="bg-white hover:bg-emerald-50 text-emerald-700 text-xs font-bold px-2 py-0.5 rounded-full shadow border border-emerald-200 transition">
+              ✏️ নাম বদলাও
+            </button>
+          </div>
         </div>
       </div>
 
@@ -110,8 +115,8 @@
     <nav class="grid grid-cols-4 gap-1.5 bg-white/80 p-1.5 rounded-2xl shadow-sm border border-emerald-100">
       <button onclick="switchTab('eat')" id="tab-eat" class="tab-btn bg-emerald-600 text-white text-xs font-bold py-2 rounded-xl transition">🍲 একসাথে খাই</button>
       <button onclick="switchTab('farm')" id="tab-farm" class="tab-btn text-slate-600 hover:bg-emerald-50 text-xs font-bold py-2 rounded-xl transition">🐄 খামার (১৮)</button>
-      <button onclick="switchTab('islam')" id="tab-islam" class="tab-btn text-slate-600 hover:bg-emerald-50 text-xs font-bold py-2 rounded-xl transition">📖 সূরা ও ছড়া</button>
-      <button onclick="switchTab('routine')" id="tab-routine" class="tab-btn text-slate-600 hover:bg-emerald-50 text-xs font-bold py-2 rounded-xl transition">⏰ সময়সূচি</button>
+      <button onclick="switchTab('islam')" id="tab-islam" class="tab-btn text-slate-600 hover:bg-emerald-50 text-xs font-bold py-2 rounded-xl transition">📖 সূরা ও ছড়া</button>
+      <button onclick="switchTab('routine')" id="tab-routine" class="tab-btn text-slate-600 hover:bg-emerald-50 text-xs font-bold py-2 rounded-xl transition">⏰ সময়সূচি</button>
     </nav>
 
     <!-- TAB 1: Eating Mode (একসাথে খাই) -->
@@ -138,7 +143,7 @@
 
       <!-- Big Bite Button -->
       <button onclick="takeBite()" class="w-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 active:scale-95 text-white text-xl font-bold py-5 rounded-2xl shadow-lg flex items-center justify-center gap-2 transition">
-        <span class="text-2xl">🥄</span> হাম! ১ লোকমা খাওয়াও
+        <span class="text-2xl">🥄</span> হাম! ১ লোকমা খাওয়াও
       </button>
 
       <p class="text-[11px] text-center text-slate-500">
@@ -167,7 +172,7 @@
 
     <!-- TAB 4: Mealtime Routine -->
     <section id="panel-routine" class="hidden bg-white rounded-3xl p-4 shadow-md border border-emerald-100 space-y-3">
-      <h2 class="text-base font-bold text-emerald-800">⏰ খাবারের সময়সূচি</h2>
+      <h2 class="text-base font-bold text-emerald-800">⏰ খাবারের সময়সূচি</h2>
       <div class="space-y-2.5 text-sm">
         <div class="flex items-center justify-between bg-amber-50 p-3 rounded-xl border border-amber-100">
           <span class="font-semibold text-amber-900">🍳 সকালের নাশতা</span>
@@ -208,53 +213,73 @@
     </div>
   </div>
 
+  <!-- Cow Name Modal -->
+  <div id="cowNameModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 w-full max-w-xs shadow-xl text-center space-y-3">
+      <div class="text-4xl">🐄</div>
+      <h3 class="text-lg font-bold text-emerald-800">গরুর নতুন নাম লিখুন</h3>
+      <p class="text-xs text-slate-500">আপনার পছন্দের যেকোনো নাম দিন, সেটি সেভ হয়ে থাকবে।</p>
+      <input type="text" id="cowNameInput" placeholder="যেমন: লালি বা সোনা" class="w-full border-2 border-emerald-200 rounded-xl px-3 py-2 text-center font-semibold focus:outline-none focus:border-emerald-500" />
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeCowNameModal()" class="bg-slate-100 text-slate-700 text-sm font-bold py-2 rounded-xl">বাতিল</button>
+        <button onclick="saveCowName()" class="bg-emerald-600 text-white text-sm font-bold py-2 rounded-xl">সেভ করো</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const cows = [
+    const defaultCows = [
       { id: 1, name: "লালি", type: "দেশী লাল গরু", emoji: "🐄", bg: "bg-amber-100" },
-      { id: 2, name: "ধলি", type: "সাদা ফ্রিজিয়ান", emoji: "🐄", bg: "bg-slate-100" },
-      { id: 3, name: "কালু", type: "বড় কালো গরু", emoji: "🐂", bg: "bg-zinc-200" },
+      { id: 2, name: "ধলি", type: "সাদা ফ্রিজিয়ান", emoji: "🐄", bg: "bg-slate-100" },
+      { id: 3, name: "কালু", type: "বড় কালো গরু", emoji: "🐂", bg: "bg-zinc-200" },
       { id: 4, name: "ছুটকু", type: "ছোট্ট বাছুর", emoji: "🐮", bg: "bg-pink-100" },
-      { id: 5, name: "ময়না", type: "দুধেল গরু", emoji: "🐄", bg: "bg-emerald-100" },
-      { id: 6, name: "রানী", type: "শাহিওয়াল গরু", emoji: "🐄", bg: "bg-orange-100" },
-      { id: 7, name: "রাজু", type: "ব্রাহ্মণ ষাঁড়", emoji: "🐂", bg: "bg-stone-200" },
+      { id: 5, name: "ময়না", type: "দুধেল গরু", emoji: "🐄", bg: "bg-emerald-100" },
+      { id: 6, name: "রানী", type: "শাহিওয়াল গরু", emoji: "🐄", bg: "bg-orange-100" },
+      { id: 7, name: "রাজু", type: "ব্রাহ্মণ ষাঁড়", emoji: "🐂", bg: "bg-stone-200" },
       { id: 8, name: "চাঁদনী", type: "সাদা বাছুর", emoji: "🐮", bg: "bg-sky-100" },
       { id: 9, name: "মন্টু", type: "নাদুসনুদুস বাছুর", emoji: "🐮", bg: "bg-yellow-100" },
       { id: 10, name: "পঙ্খী", type: "শান্ত গরু", emoji: "🐄", bg: "bg-lime-100" },
-      { id: 11, name: "বাদশা", type: "খামারের বড় গরু", emoji: "🐂", bg: "bg-amber-200" },
+      { id: 11, name: "বাদশা", type: "খামারের বড় গরু", emoji: "🐂", bg: "bg-amber-200" },
       { id: 12, name: "টুনি", type: "মিষ্টি বাছুর", emoji: "🐮", bg: "bg-rose-100" },
       { id: 13, name: "সোনালী", type: "সোনালী গরু", emoji: "🐄", bg: "bg-yellow-200" },
-      { id: 14, name: "খয়রা", type: "খয়েরি গরু", emoji: "🐄", bg: "bg-orange-200" },
+      { id: 14, name: "খয়রা", type: "খয়েরি গরু", emoji: "🐄", bg: "bg-orange-200" },
       { id: 15, name: "ভোলু", type: "ভালোমানুষ গরু", emoji: "🐂", bg: "bg-teal-100" },
       { id: 16, name: "মিষ্টি", type: "ছোট্ট বাছুর", emoji: "🐮", bg: "bg-fuchsia-100" },
       { id: 17, name: "তারা", type: "চঞ্চল বাছুর", emoji: "🐮", bg: "bg-indigo-100" },
       { id: 18, name: "শান্তা", type: "লক্ষ্মী গরু", emoji: "🐄", bg: "bg-green-100" }
     ];
 
+    const savedCowNames = JSON.parse(localStorage.getItem("cowfarm_customCowNames") || "{}");
+    const cows = defaultCows.map(c => ({
+      ...c,
+      name: savedCowNames[c.id] || c.name
+    }));
+
     const islamItems = [
       {
         title: "সূরা ইখলাস (বাংলা অর্থসহ)",
         tag: "ছোট সূরা",
-        text: "কুল হুওয়াল্লাহু আহাদ। আল্লাহুস সামাদ। লাম ইয়ালিদ ওয়া লাম ইউলাদ। ওয়া লাম ইয়াকুল্লাহু কুফুওয়ান আহাদ। অর্থ: বলো, আল্লাহ এক ও অদ্বিতীয়।"
+        text: "কুল হুওয়াল্লাহু আহাদ। আল্লাহুস সামাদ। লাম ইয়ালিদ ওয়া লাম ইউলাদ। ওয়া লাম ইয়াকুল্লাহু কুফুওয়ান আহাদ। অর্থ: বলো, আল্লাহ এক ও অদ্বিতীয়।"
       },
       {
         title: "সূরা কাওসার",
         tag: "ছোট সূরা",
-        text: "ইন্না আ'তাইনাকাল কাওসার। ফাসাল্লি লিরাব্বিকা ওয়ানহার। ইন্না শানিয়াকা হুওয়াল আবতার।"
+        text: "ইন্না আ'তাইনাকাল কাওসার। ফাসাল্লি লিরাব্বিকা ওয়ানহার। ইন্না শানিয়াকা হুওয়াল আবতার।"
       },
       {
-        title: "খাওয়ার শুরু ও শেষের দোয়া",
-        tag: "দোয়া ও আদব",
-        text: "খাওয়ার শুরুতে বলব বিসমিল্লাহির রাহমানির রাহিম। খাওয়া শেষে বলব আলহামদুলিল্লাহ।"
+        title: "খাওয়ার শুরু ও শেষের দোয়া",
+        tag: "দোয়া ও আদব",
+        text: "খাওয়ার শুরুতে বলব বিসমিল্লাহির রাহমানির রাহিম। খাওয়া শেষে বলব আলহামদুলিল্লাহ।"
       },
       {
-        title: "ইসলামিক ছড়া: আল্লাহ মহান",
-        tag: "ছড়া",
-        text: "আল্লাহ আমাদের রব, তিনি দিয়েছেন সব। ফুল ফল পাখি আর এই সবুজ বন, তাই তো তাঁরই নামে ভরে ওঠে মন।"
+        title: "ইসলামিক ছড়া: আল্লাহ মহান",
+        tag: "ছড়া",
+        text: "আল্লাহ আমাদের রব, তিনি দিয়েছেন সব। ফুল ফল পাখি আর এই সবুজ বন, তাই তো তাঁরই নামে ভরে ওঠে মন।"
       },
       {
-        title: "ছোট্ট গল্প: পশুদের প্রতি দয়া",
+        title: "ছোট্ট গল্প: পশুদের প্রতি দয়া",
         tag: "গল্প",
-        text: "আমাদের প্রিয় নবী (সা.) বলেছেন, পশুপাখিকে ভালোবাসলে ও তাদের খাবার দিলে আল্লাহ খুব খুশি হন। তাই আমরা খামারের সব গরুকে ভালোবাসব ও আদর করব।"
+        text: "আমাদের প্রিয় নবী (সা.) বলেছেন, পশুপাখিকে ভালোবাসলে ও তাদের খাবার দিলে আল্লাহ খুব খুশি হন। তাই আমরা খামারের সব গরুকে ভালোবাসব ও আদর করব।"
       }
     ];
 
@@ -266,27 +291,89 @@
       currentCow: cows[0]
     };
 
+    // --- Built-in Sound Effects (Works inside Android WebView / APK too!) ---
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.14, type = 'sine', startDelay = 0, volume = 0.2) {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + startDelay);
+        gain.gain.setValueAtTime(volume, ctx.currentTime + startDelay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startDelay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + startDelay);
+        osc.stop(ctx.currentTime + startDelay + duration);
+      } catch (e) {}
+    }
+
+    function playBiteSound() {
+      playTone(320, 0.08, 'triangle', 0, 0.25);
+      playTone(460, 0.08, 'triangle', 0.1, 0.22);
+      playTone(390, 0.12, 'sine', 0.22, 0.22);
+    }
+
+    function playWinSound() {
+      playTone(523, 0.14, 'triangle', 0, 0.25);
+      playTone(659, 0.14, 'triangle', 0.12, 0.25);
+      playTone(784, 0.14, 'triangle', 0.24, 0.25);
+      playTone(1046, 0.3, 'sine', 0.36, 0.28);
+    }
+
+    function playPopSound() {
+      playTone(520, 0.09, 'sine', 0, 0.18);
+      playTone(680, 0.1, 'sine', 0.07, 0.15);
+    }
+
+    function playBellSound() {
+      playTone(880, 0.25, 'sine', 0, 0.25);
+      playTone(1174, 0.35, 'sine', 0.2, 0.22);
+    }
+
     function toBanglaNumber(num) {
       const bn = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
       return num.toString().replace(/\d/g, d => bn[d]);
     }
 
     function speak(text) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'bn-BD';
-      utter.rate = 0.92;
-      utter.pitch = 1.15;
-      window.speechSynthesis.speak(utter);
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+        const bnVoice = voices.find(v => v.lang && (v.lang.includes('bn') || v.lang.includes('BN')));
+        if (bnVoice) utter.voice = bnVoice;
+        utter.lang = bnVoice ? bnVoice.lang : 'bn-BD';
+        utter.rate = 0.92;
+        utter.pitch = 1.15;
+        utter.volume = 1;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
     }
 
     function stopSpeaking() {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch (e) {}
     }
 
     function updateUI() {
       document.getElementById("childNameBadge").innerText = state.childName;
+      document.getElementById("cowNameLabel").innerText = `${state.currentCow.name} (${state.currentCow.type})`;
       document.getElementById("starCount").innerText = `${toBanglaNumber(state.stars)} টি`;
       const level = Math.floor(state.stars / 5) + 1;
       document.getElementById("calfStage").innerText = `ছুটকু (লেভেল ${toBanglaNumber(level)})`;
@@ -325,31 +412,37 @@
       const cow = cows.find(c => c.id === id);
       if (!cow) return;
       state.currentCow = cow;
-      document.getElementById("cowNameLabel").innerText = `${cow.name} (${cow.type})`;
+      playPopSound();
       const badge = document.getElementById("cowBadgeColor");
       badge.className = `w-28 h-28 rounded-full flex items-center justify-center shadow-inner border-4 border-white text-7xl ${cow.bg}`;
       badge.innerText = cow.emoji;
+      updateUI();
+      renderIslam();
       setSpeech(`হাম্বা! আসসালামু আলাইকুম ${state.childName}! আমি ${cow.name}। চলো একসাথে খাবার খাই!`);
       switchTab('eat');
     }
 
     function petCow() {
+      playPopSound();
       triggerChew();
       spawnEmoji("💖");
       setSpeech(`হাম্বা! ধন্যবাদ ${state.childName}, তুমি খুব লক্ষ্মী বাচ্চা!`);
     }
 
     function repeatGreeting() {
+      playPopSound();
       setSpeech(`আসসালামু আলাইকুম ${state.childName}! আমি ${state.currentCow.name}। কেমন আছো?`);
     }
 
     function sayBismillah() {
+      playPopSound();
       spawnEmoji("🤲");
       setSpeech(`বিসমিল্লাহির রাহমানির রাহিম! চলো ${state.childName}, ডান হাতে খাবার শুরু করি।`);
     }
 
     function takeBite() {
       if (state.bites >= state.maxBites) {
+        playBellSound();
         setSpeech(`আলহামদুলিল্লাহ ${state.childName}! আমাদের পেট ভরে গেছে। নতুন বাটি নাও!`);
         return;
       }
@@ -357,13 +450,15 @@
       triggerChew();
       spawnEmoji(state.bites % 2 === 0 ? "⭐" : "😋");
       if (state.bites === state.maxBites) {
+        playWinSound();
         state.stars += 3;
         localStorage.setItem("cowfarm_stars", state.stars);
         spawnEmoji("🎉");
         setSpeech(`আলহামদুলিল্লাহ ${state.childName}! তুমি পুরো বাটি শেষ করেছো! ৩টি তারা উপহার পেলে!`);
       } else {
+        playBiteSound();
         const praises = [
-          `হাম! বাহ ${state.childName}, খুব সুন্দর চিবিয়ে খাও!`,
+          `হাম! বাহ ${state.childName}, খুব সুন্দর চিবিয়ে খাও!`,
           `মজাদার! দেখো আমিও খাচ্ছি, আরেক লোকমা নাও ${state.childName}!`,
           `মাশাআল্লাহ ${state.childName}! তুমি খুব ভালো বাচ্চা!`
         ];
@@ -373,15 +468,17 @@
     }
 
     function resetMeal() {
+      playPopSound();
       state.bites = 0;
       updateUI();
       setSpeech(`নতুন বাটি প্রস্তুত ${state.childName}! বিসমিল্লাহ বলে শুরু করি।`);
     }
 
     function startListening() {
+      playPopSound();
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        setSpeech(`তোমার কথা শুনতে পারছি না, তবে আমি ${state.currentCow.name} সবসময় তোমার বন্ধু ${state.childName}!`);
+        setSpeech(`তোমার কথা শুনতে পারছি না, তবে আমি ${state.currentCow.name} সবসময় তোমার বন্ধু ${state.childName}!`);
         return;
       }
       const recognition = new SR();
@@ -429,7 +526,7 @@
             <span class="text-[10px] font-bold bg-white text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">${item.tag}</span>
           </div>
           <p class="text-xs text-slate-700 leading-relaxed">${item.text}</p>
-          <button onclick="setSpeech('${item.text.replace(/'/g, "")}')" class="mt-1 bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-full">
+          <button onclick="playPopSound(); setSpeech('${item.text.replace(/'/g, "")}')" class="mt-1 bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-full">
             🔊 ${state.currentCow.name}-র মুখে শোনো
           </button>
         </div>
@@ -437,6 +534,7 @@
     }
 
     function saveRoutine() {
+      playPopSound();
       const routine = {
         breakfast: document.getElementById("timeBreakfast").value,
         lunch: document.getElementById("timeLunch").value,
@@ -444,15 +542,17 @@
         dinner: document.getElementById("timeDinner").value
       };
       localStorage.setItem("cowfarm_routine", JSON.stringify(routine));
-      setSpeech(`খাবারের সময়সূচি সেভ হয়েছে ${state.childName}! সময় হলেই আমি ডাকব।`);
+      setSpeech(`খাবারের সময়সূচি সেভ হয়েছে ${state.childName}! সময় হলেই আমি ডাকব।`);
     }
 
     function testMealAlarm() {
+      playBellSound();
       spawnEmoji("🔔");
       setSpeech(`হাম্বা! আসসালামু আলাইকুম ${state.childName}! আমার পেটে খুব খিদে লেগেছে। চলো আমরা দুজন মিলে খাবার খাই!`);
       switchTab('eat');
     }
 
+    // --- Child Name Modal ---
     function openNameModal() {
       document.getElementById("childNameInput").value = state.childName;
       document.getElementById("nameModal").classList.remove("hidden");
@@ -467,10 +567,40 @@
       if (val) {
         state.childName = val;
         localStorage.setItem("cowfarm_childName", val);
+        playPopSound();
         updateUI();
         setSpeech(`মাশাআল্লাহ! খুব সুন্দর নাম ${val}! আসসালামু আলাইকুম ${val}!`);
       }
       closeNameModal();
+    }
+
+    // --- Cow Name Modal ---
+    function openCowNameModal() {
+      document.getElementById("cowNameInput").value = state.currentCow.name;
+      document.getElementById("cowNameModal").classList.remove("hidden");
+    }
+
+    function closeCowNameModal() {
+      document.getElementById("cowNameModal").classList.add("hidden");
+    }
+
+    function saveCowName() {
+      const val = document.getElementById("cowNameInput").value.trim();
+      if (val) {
+        state.currentCow.name = val;
+        savedCowNames[state.currentCow.id] = val;
+        localStorage.setItem("cowfarm_customCowNames", JSON.stringify(savedCowNames));
+        playPopSound();
+        updateUI();
+        renderFarm();
+        renderIslam();
+        setSpeech(`হাম্বা! এখন থেকে আমার নাম ${val}! কেমন হয়েছে ${state.childName}?`);
+      }
+      closeCowNameModal();
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {};
     }
 
     renderFarm();
