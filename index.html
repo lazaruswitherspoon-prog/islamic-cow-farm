@@ -17,20 +17,35 @@
     }
     @keyframes bounceSlow {
       0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-6px) scale(1.03); }
+      50% { transform: translateY(-5px) scale(1.02); }
     }
-    @keyframes chew {
+    @keyframes eatDown {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      30% { transform: translateY(16px) rotate(12deg) scale(1.08, 0.92); }
+      55% { transform: translateY(12px) rotate(-6deg) scale(0.95, 1.06); }
+      80% { transform: translateY(16px) rotate(8deg) scale(1.05, 0.95); }
+    }
+    @keyframes eatDownLeft {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      35% { transform: translateY(14px) rotate(-14deg) scale(1.08, 0.92); }
+      65% { transform: translateY(8px) rotate(4deg) scale(0.96, 1.05); }
+    }
+    @keyframes bowlShake {
       0%, 100% { transform: scale(1) rotate(0deg); }
-      25% { transform: scale(1.08, 0.94) rotate(-2deg); }
-      50% { transform: scale(0.96, 1.06) rotate(2deg); }
-      75% { transform: scale(1.06, 0.96) rotate(-1deg); }
+      25% { transform: scale(1.18) rotate(-8deg); }
+      50% { transform: scale(0.95) rotate(8deg); }
+      75% { transform: scale(1.12) rotate(-4deg); }
     }
     @keyframes floatUp {
       0% { opacity: 1; transform: translateY(0) scale(1); }
       100% { opacity: 0; transform: translateY(-60px) scale(1.4); }
     }
     .cow-idle { animation: bounceSlow 2.6s ease-in-out infinite; }
-    .cow-chew { animation: chew 0.45s ease-in-out 3; }
+    .calf-idle { animation: bounceSlow 2.2s ease-in-out infinite; }
+    .cow-eating { animation: eatDown 0.55s ease-in-out 2; }
+    .calf-eating-left { animation: eatDownLeft 0.5s ease-in-out 2; }
+    .calf-eating-right { animation: eatDown 0.5s ease-in-out 2; }
+    .bowl-eating { animation: bowlShake 0.45s ease-in-out 2; }
     .float-emoji {
       position: absolute;
       pointer-events: none;
@@ -75,29 +90,57 @@
       </div>
     </div>
 
-    <!-- Active Cow Stage -->
+    <!-- Active Cow Family Stage (1 Cow + 2 Calves + Rice Bowl) -->
     <section class="relative bg-gradient-to-b from-sky-200 via-green-100 to-lime-200 rounded-3xl p-4 shadow-md border-2 border-emerald-200 overflow-hidden text-center" id="stageContainer">
       <!-- Speech Bubble -->
       <div class="bg-white rounded-2xl px-4 py-2.5 shadow-sm border border-emerald-100 mb-3 relative inline-block max-w-full">
         <p id="cowSpeech" class="text-sm font-semibold text-emerald-900">
-          আসসালামু আলাইকুম! আমি লালি। চলো একসাথে খাবার খাই ও শিখি!
+          হাম্বা! আসসালামু আলাইকুম! আমি লালি। আমার ২টা বাছুরসহ চলো একসাথে ভাত খাই!
         </p>
       </div>
 
-      <!-- Cow Visual -->
-      <div class="relative flex justify-center items-center py-2">
-        <div id="cowAvatar" onclick="petCow()" class="cursor-pointer cow-idle transition-transform select-none flex flex-col items-center">
-          <div id="cowBadgeColor" class="w-28 h-28 rounded-full flex items-center justify-center shadow-inner border-4 border-white text-7xl bg-amber-100">
-            🐄
+      <!-- Cow + 2 Calves Visual -->
+      <div class="relative flex flex-col items-center justify-center py-1">
+        <div class="flex items-end justify-center gap-3 w-full">
+          <!-- Left Calf -->
+          <div id="calfLeft" onclick="petCow()" class="cursor-pointer calf-idle flex flex-col items-center">
+            <div class="w-16 h-16 rounded-full bg-pink-100 border-2 border-white shadow flex items-center justify-center text-4xl">
+              🐮
+            </div>
+            <span class="text-[10px] font-bold bg-white/80 text-emerald-800 px-2 py-0.5 rounded-full mt-1">ছোটু</span>
           </div>
-          <div class="mt-2 flex items-center gap-1.5">
-            <span id="cowNameLabel" class="bg-emerald-700 text-white text-xs font-bold px-3 py-0.5 rounded-full shadow">
-              লালি (দেশী লাল গরু)
-            </span>
-            <button onclick="event.stopPropagation(); openCowNameModal();" title="গরুর নাম বদলাও" class="bg-white hover:bg-emerald-50 text-emerald-700 text-xs font-bold px-2 py-0.5 rounded-full shadow border border-emerald-200 transition">
-              ✏️ নাম বদলাও
-            </button>
+
+          <!-- Mother Cow -->
+          <div id="cowAvatar" onclick="petCow()" class="cursor-pointer cow-idle transition-transform select-none flex flex-col items-center z-10">
+            <div id="cowBadgeColor" class="w-24 h-24 rounded-full flex items-center justify-center shadow-inner border-4 border-white text-6xl bg-amber-100">
+              🐄
+            </div>
           </div>
+
+          <!-- Right Calf -->
+          <div id="calfRight" onclick="petCow()" class="cursor-pointer calf-idle flex flex-col items-center" style="animation-delay: 0.4s;">
+            <div class="w-16 h-16 rounded-full bg-sky-100 border-2 border-white shadow flex items-center justify-center text-4xl">
+              🐮
+            </div>
+            <span class="text-[10px] font-bold bg-white/80 text-emerald-800 px-2 py-0.5 rounded-full mt-1">মিষ্টি</span>
+          </div>
+        </div>
+
+        <!-- Rice Bowl Sitting in Front of Them -->
+        <div class="flex items-center justify-center gap-4 -mt-2 z-20">
+          <div id="riceBowlLeft" class="text-3xl drop-shadow">🍚</div>
+          <div id="riceBowlMain" class="text-5xl drop-shadow-md">🍚</div>
+          <div id="riceBowlRight" class="text-3xl drop-shadow">🍚</div>
+        </div>
+
+        <!-- Cow Name & Edit Button -->
+        <div class="mt-2 flex items-center gap-1.5">
+          <span id="cowNameLabel" class="bg-emerald-700 text-white text-xs font-bold px-3 py-0.5 rounded-full shadow">
+            লালি (দেশী লাল গরু)
+          </span>
+          <button onclick="event.stopPropagation(); openCowNameModal();" title="গরুর নাম বদলাও" class="bg-white hover:bg-emerald-50 text-emerald-700 text-xs font-bold px-2 py-0.5 rounded-full shadow border border-emerald-200 transition">
+            ✏️ নাম বদলাও
+          </button>
         </div>
       </div>
 
@@ -123,7 +166,7 @@
     <!-- TAB 1: Eating Mode (একসাথে খাই) -->
     <section id="panel-eat" class="bg-white rounded-3xl p-4 shadow-md border border-emerald-100 space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-emerald-800">🍲 চলো একসাথে খাবার খাই</h2>
+        <h2 class="text-base font-bold text-emerald-800">🍲 চলো একসাথে ভাত খাই</h2>
         <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full" id="biteCountLabel">০ / ১০ লোকমা</span>
       </div>
 
@@ -148,7 +191,7 @@
       </button>
 
       <p class="text-[11px] text-center text-slate-500">
-        প্রতিবার বাচ্চা ১ লোকমা খেলে এই বাটনে চাপ দিন—গরুটিও সাথে খাবে ও বাহবা দেবে!
+        বাটনে চাপ দিলে মা গাভী ও ২টি বাছুর একসাথে ভাতের বাটি থেকে খাবে!
       </p>
     </section>
 
@@ -292,7 +335,7 @@
       currentCow: cows[0]
     };
 
-    // --- Built-in Sound Effects ---
+    // --- Built-in Sound Effects + Cute Cow "Moo!" ---
     let audioCtx = null;
     function getAudioCtx() {
       if (!audioCtx) {
@@ -303,6 +346,34 @@
         audioCtx.resume();
       }
       return audioCtx;
+    }
+
+    function playMooSound() {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        const now = ctx.currentTime;
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(195, now + 0.15);
+        osc.frequency.exponentialRampToValueAtTime(120, now + 0.48);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(420, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.55);
+      } catch (e) {}
     }
 
     function playTone(freq, duration = 0.14, type = 'sine', startDelay = 0, volume = 0.2) {
@@ -323,9 +394,9 @@
     }
 
     function playBiteSound() {
-      playTone(320, 0.08, 'triangle', 0, 0.25);
-      playTone(460, 0.08, 'triangle', 0.1, 0.22);
-      playTone(390, 0.12, 'sine', 0.22, 0.22);
+      playMooSound();
+      playTone(320, 0.08, 'triangle', 0.18, 0.22);
+      playTone(460, 0.08, 'triangle', 0.28, 0.2);
     }
 
     function playWinSound() {
@@ -350,7 +421,7 @@
       return num.toString().replace(/\d/g, d => bn[d]);
     }
 
-    // --- Online Bangla Voice (TTS) with Fallback ---
+    // --- Cute Cow-Style Bangla Voice (TTS) ---
     let currentAudio = null;
 
     function speak(text) {
@@ -367,12 +438,14 @@
         const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=bn&client=tw-ob&q=${encodeURIComponent(cleanText.slice(0, 190))}`;
 
         currentAudio = new Audio(ttsUrl);
-        currentAudio.playbackRate = 0.95;
+        currentAudio.playbackRate = 0.84; // Slightly deeper, slower cow-like voice
+        currentAudio.preservesPitch = false; // Makes it sound like a cute cartoon cow!
         currentAudio.play().catch(() => {
           if ('speechSynthesis' in window) {
             const utter = new SpeechSynthesisUtterance(cleanText);
             utter.lang = 'bn-BD';
-            utter.rate = 0.92;
+            utter.rate = 0.85;
+            utter.pitch = 0.72; // Deeper cow-like pitch
             window.speechSynthesis.speak(utter);
           }
         });
@@ -411,53 +484,79 @@
       const el = document.createElement("div");
       el.className = "float-emoji";
       el.innerText = emoji;
-      el.style.left = `${30 + Math.random() * 40}%`;
+      el.style.left = `${20 + Math.random() * 60}%`;
       el.style.top = "45%";
       stage.appendChild(el);
       setTimeout(() => el.remove(), 1100);
     }
 
-    function triggerChew() {
-      const av = document.getElementById("cowAvatar");
-      av.classList.remove("cow-idle", "cow-chew");
-      void av.offsetWidth;
-      av.classList.add("cow-chew");
+    function triggerFamilyEat() {
+      const cow = document.getElementById("cowAvatar");
+      const cLeft = document.getElementById("calfLeft");
+      const cRight = document.getElementById("calfRight");
+      const bMain = document.getElementById("riceBowlMain");
+      const bLeft = document.getElementById("riceBowlLeft");
+      const bRight = document.getElementById("riceBowlRight");
+
+      cow.classList.remove("cow-idle", "cow-eating");
+      cLeft.classList.remove("calf-idle", "calf-eating-left");
+      cRight.classList.remove("calf-idle", "calf-eating-right");
+      bMain.classList.remove("bowl-eating");
+      bLeft.classList.remove("bowl-eating");
+      bRight.classList.remove("bowl-eating");
+
+      void cow.offsetWidth;
+
+      cow.classList.add("cow-eating");
+      cLeft.classList.add("calf-eating-left");
+      cRight.classList.add("calf-eating-right");
+      bMain.classList.add("bowl-eating");
+      bLeft.classList.add("bowl-eating");
+      bRight.classList.add("bowl-eating");
+
       setTimeout(() => {
-        av.classList.remove("cow-chew");
-        av.classList.add("cow-idle");
-      }, 1300);
+        cow.classList.remove("cow-eating");
+        cow.classList.add("cow-idle");
+        cLeft.classList.remove("calf-eating-left");
+        cLeft.classList.add("calf-idle");
+        cRight.classList.remove("calf-eating-right");
+        cRight.classList.add("calf-idle");
+        bMain.classList.remove("bowl-eating");
+        bLeft.classList.remove("bowl-eating");
+        bRight.classList.remove("bowl-eating");
+      }, 1150);
     }
 
     function selectCow(id) {
       const cow = cows.find(c => c.id === id);
       if (!cow) return;
       state.currentCow = cow;
-      playPopSound();
+      playMooSound();
       const badge = document.getElementById("cowBadgeColor");
-      badge.className = `w-28 h-28 rounded-full flex items-center justify-center shadow-inner border-4 border-white text-7xl ${cow.bg}`;
+      badge.className = `w-24 h-24 rounded-full flex items-center justify-center shadow-inner border-4 border-white text-6xl ${cow.bg}`;
       badge.innerText = cow.emoji;
       updateUI();
       renderIslam();
-      setSpeech(`হাম্বা! আসসালামু আলাইকুম ${state.childName}! আমি ${cow.name}। চলো একসাথে খাবার খাই!`);
+      setSpeech(`হাম্বা! আসসালামু আলাইকুম ${state.childName}! আমি ${cow.name}। আমার বাছুরসহ চলো ভাত খাই!`);
       switchTab('eat');
     }
 
     function petCow() {
-      playPopSound();
-      triggerChew();
+      playMooSound();
+      triggerFamilyEat();
       spawnEmoji("💖");
       setSpeech(`হাম্বা! ধন্যবাদ ${state.childName}, তুমি খুব লক্ষ্মী বাচ্চা!`);
     }
 
     function repeatGreeting() {
-      playPopSound();
-      setSpeech(`আসসালামু আলাইকুম ${state.childName}! আমি ${state.currentCow.name}। কেমন আছো?`);
+      playMooSound();
+      setSpeech(`হাম্বা! আসসালামু আলাইকুম ${state.childName}! আমি ${state.currentCow.name}। কেমন আছো?`);
     }
 
     function sayBismillah() {
       playPopSound();
       spawnEmoji("🤲");
-      setSpeech(`বিসমিল্লাহির রাহমানির রাহিম! চলো ${state.childName}, ডান হাতে খাবার শুরু করি।`);
+      setSpeech(`বিসমিল্লাহির রাহমানির রাহিম! চলো ${state.childName}, ডান হাতে ভাত খাওয়া শুরু করি।`);
     }
 
     function takeBite() {
@@ -467,20 +566,22 @@
         return;
       }
       state.bites += 1;
-      triggerChew();
+      triggerFamilyEat();
+      spawnEmoji("🍚");
       spawnEmoji(state.bites % 2 === 0 ? "⭐" : "😋");
+
       if (state.bites === state.maxBites) {
         playWinSound();
         state.stars += 3;
         localStorage.setItem("cowfarm_stars", state.stars);
         spawnEmoji("🎉");
-        setSpeech(`আলহামদুলিল্লাহ ${state.childName}! তুমি পুরো বাটি শেষ করেছো! ৩টি তারা উপহার পেলে!`);
+        setSpeech(`হাম্বা! আলহামদুলিল্লাহ ${state.childName}! তুমি পুরো বাটি শেষ করেছো! ৩টি তারা উপহার পেলে!`);
       } else {
         playBiteSound();
         const praises = [
-          `হাম! বাহ ${state.childName}, খুব সুন্দর চিবিয়ে খাও!`,
-          `মজাদার! দেখো আমিও খাচ্ছি, আরেক লোকমা নাও ${state.childName}!`,
-          `মাশাআল্লাহ ${state.childName}! তুমি খুব ভালো বাচ্চা!`
+          `হাম্বা! দেখো আমার বাছুর দুটোও ভাত খাচ্ছে! তুমিও খাও ${state.childName}!`,
+          `মজাদার ভাত! খুব সুন্দর চিবিয়ে খাও ${state.childName}!`,
+          `মাশাআল্লাহ ${state.childName}! আমরা সবাই একসাথে খাচ্ছি!`
         ];
         setSpeech(praises[state.bites % praises.length]);
       }
@@ -491,7 +592,7 @@
       playPopSound();
       state.bites = 0;
       updateUI();
-      setSpeech(`নতুন বাটি প্রস্তুত ${state.childName}! বিসমিল্লাহ বলে শুরু করি।`);
+      setSpeech(`নতুন ভাতের বাটি প্রস্তুত ${state.childName}! বিসমিল্লাহ বলে শুরু করি।`);
     }
 
     function startListening() {
@@ -546,7 +647,7 @@
             <span class="text-[10px] font-bold bg-white text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">${item.tag}</span>
           </div>
           <p class="text-xs text-slate-700 leading-relaxed">${item.text}</p>
-          <button onclick="playPopSound(); setSpeech('${item.text.replace(/'/g, "")}')" class="mt-1 bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-full">
+          <button onclick="playMooSound(); setSpeech('${item.text.replace(/'/g, "")}')" class="mt-1 bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-full">
             🔊 ${state.currentCow.name}-র মুখে শোনো
           </button>
         </div>
@@ -567,8 +668,9 @@
 
     function testMealAlarm() {
       playBellSound();
+      playMooSound();
       spawnEmoji("🔔");
-      setSpeech(`হাম্বা! আসসালামু আলাইকুম ${state.childName}! আমার পেটে খুব খিদে লেগেছে। চলো আমরা দুজন মিলে খাবার খাই!`);
+      setSpeech(`হাম্বা! আসসালামু আলাইকুম ${state.childName}! আমার আর বাছুরগুলোর খুব খিদে লেগেছে। চলো ভাত খাই!`);
       switchTab('eat');
     }
 
@@ -587,7 +689,7 @@
       if (val) {
         state.childName = val;
         localStorage.setItem("cowfarm_childName", val);
-        playPopSound();
+        playMooSound();
         updateUI();
         setSpeech(`মাশাআল্লাহ! খুব সুন্দর নাম ${val}! আসসালামু আলাইকুম ${val}!`);
       }
@@ -610,7 +712,7 @@
         state.currentCow.name = val;
         savedCowNames[state.currentCow.id] = val;
         localStorage.setItem("cowfarm_customCowNames", JSON.stringify(savedCowNames));
-        playPopSound();
+        playMooSound();
         updateUI();
         renderFarm();
         renderIslam();
